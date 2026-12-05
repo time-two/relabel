@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -7,6 +7,8 @@ import {
   FileText,
   Grid2x2,
   Maximize2,
+  Pause,
+  Play,
   Printer,
 } from 'lucide-react';
 import { PITCH_DECK_SLIDES, type DeckSlide } from '../data/pitchDeckData';
@@ -14,15 +16,155 @@ import { downloadRelabelPptx } from '../lib/exportPptx';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: boolean }) {
+const ROUND1_SECTIONS: Array<{ label: string; slideIndex: number }> = [
+  { label: '01 Problem Statement', slideIndex: 1 },
+  { label: '02 Proposed Idea', slideIndex: 2 },
+  { label: '03 Approach', slideIndex: 3 },
+  { label: '04 Key Features', slideIndex: 6 },
+  { label: '05 Expected Impact', slideIndex: 11 },
+];
+
+function parsePercent(raw: string): number {
+  const match = raw.match(/(\d+(?:\.\d+)?)%/);
+  return match ? Math.max(0, Math.min(100, Number(match[1]))) : 0;
+}
+
+function SlideCanvas({
+  slide,
+  compact = false,
+  motionEnabled = true,
+}: {
+  slide: DeckSlide;
+  compact?: boolean;
+  motionEnabled?: boolean;
+}) {
+  const prefersReduced = useReducedMotion();
+  const animateLive = !compact && motionEnabled && !prefersReduced;
+
   return (
     <div
-      className={`w-full aspect-[16/9] bg-[#0B0C10] border border-white/[0.1] flex flex-col justify-between overflow-hidden ${
+      className={`relative w-full aspect-[16/9] bg-[#0B0C10] border border-white/[0.1] flex flex-col justify-between overflow-hidden ${
         compact ? 'p-4 rounded-[8px]' : 'p-7 sm:p-10 lg:p-12 rounded-[10px]'
       }`}
     >
+      {/* Subtle Architectural Motion Backdrop (single-slide mode only) */}
+      {!compact && (
+        <div
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <div
+            className="absolute inset-0 opacity-[0.22]"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse 60% 45% at 85% 0%, rgba(124, 58, 237, 0.24), transparent 70%)',
+            }}
+          />
+          {slide.layout === 'title' && (
+            <>
+              {/* Precision coordinate grid */}
+              <div
+                className="absolute inset-0 opacity-[0.14]"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
+                  backgroundSize: '44px 44px',
+                }}
+              />
+              {/* Animated vertical scanline sweep */}
+              {animateLive && (
+                <motion.div
+                  initial={{ x: '-15%', opacity: 0 }}
+                  animate={{ x: '115%', opacity: [0, 0.55, 0] }}
+                  transition={{ duration: 4.8, repeat: Infinity, ease: 'linear', repeatDelay: 1.4 }}
+                  className="absolute inset-y-0 w-32 bg-gradient-to-r from-transparent via-[#A78BFA]/20 to-transparent"
+                />
+              )}
+              {/* Animated SVG Set-of-Marks geometric accent on right side of title slide */}
+              <svg
+                viewBox="0 0 260 180"
+                className="hidden md:block absolute right-10 top-16 w-[230px] lg:w-[270px] h-auto opacity-80"
+                fill="none"
+              >
+                <rect
+                  x="12"
+                  y="14"
+                  width="236"
+                  height="152"
+                  rx="8"
+                  stroke="rgba(255,255,255,0.12)"
+                  strokeWidth="1"
+                  fill="rgba(22,23,28,0.65)"
+                />
+                <rect x="24" y="28" width="90" height="10" rx="2" fill="rgba(161,166,178,0.22)" />
+                {/* Reticle box 1 */}
+                <motion.rect
+                  x="24"
+                  y="54"
+                  width="94"
+                  height="42"
+                  rx="4"
+                  stroke="#A78BFA"
+                  strokeWidth="1.5"
+                  fill="rgba(109,40,217,0.14)"
+                  animate={animateLive ? { opacity: [0.55, 1, 0.55] } : undefined}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                />
+                <rect x="24" y="42" width="20" height="13" rx="2" fill="#6D28D9" />
+                <text x="31" y="51" fill="#FFFFFF" fontSize="8" fontFamily="monospace">
+                  1
+                </text>
+                <text x="34" y="79" fill="#F7F8F8" fontSize="9" fontFamily="monospace">
+                  aria-label
+                </text>
+
+                {/* Reticle box 2 */}
+                <motion.rect
+                  x="134"
+                  y="54"
+                  width="100"
+                  height="42"
+                  rx="4"
+                  stroke="#A78BFA"
+                  strokeWidth="1.5"
+                  fill="rgba(109,40,217,0.1)"
+                  animate={animateLive ? { opacity: [0.55, 1, 0.55] } : undefined}
+                  transition={{ duration: 2.8, delay: 0.9, repeat: Infinity, ease: 'easeInOut' }}
+                />
+                <rect x="134" y="42" width="20" height="13" rx="2" fill="#6D28D9" />
+                <text x="141" y="51" fill="#FFFFFF" fontSize="8" fontFamily="monospace">
+                  2
+                </text>
+                <text x="144" y="79" fill="#A78BFA" fontSize="9" fontFamily="monospace">
+                  Caution, Pay
+                </text>
+
+                {/* Signal bus line */}
+                <path
+                  d="M 24 128 L 234 128"
+                  stroke="rgba(255,255,255,0.14)"
+                  strokeWidth="1.5"
+                />
+                {animateLive && (
+                  <motion.circle
+                    r="3.5"
+                    cy="128"
+                    fill="#A78BFA"
+                    animate={{ cx: [28, 230] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                )}
+                <text x="24" y="148" fill="#A1A6B2" fontSize="8.5" fontFamily="monospace">
+                  GEMINI VISION · SET-OF-MARKS · ARIA
+                </text>
+              </svg>
+            </>
+          )}
+        </div>
+      )}
+
       {/* Top Drafting Strip */}
-      <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-2.5 shrink-0">
+      <div className="relative z-10 flex items-center justify-between gap-4 border-b border-white/[0.08] pb-2.5 shrink-0">
         <span
           className={`font-mono text-[#A1A6B2] truncate ${
             compact ? 'text-[9px]' : 'text-[11px] sm:text-xs'
@@ -35,30 +177,43 @@ function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: b
             compact ? 'text-[9px]' : 'text-[11px] sm:text-xs'
           }`}
         >
-          Relabel · {slide.number} / 12
+          Relabel · {slide.number} / {PITCH_DECK_SLIDES.length}
         </span>
       </div>
 
       {/* Slide Main Content */}
-      <div className="flex-1 flex flex-col justify-center py-4 min-h-0">
+      <div className="relative z-10 flex-1 flex flex-col justify-center py-4 min-h-0">
         {slide.layout === 'title' ? (
           <div className="space-y-5">
-            <div className="w-12 h-1 bg-[#7C3AED] rounded-[2px]" aria-hidden="true" />
-            <h2
+            <motion.div
+              initial={animateLive ? { scaleX: 0 } : false}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.45, ease: EASE }}
+              style={{ transformOrigin: 'left center' }}
+              className="w-12 h-1 bg-[#7C3AED] rounded-[2px]"
+              aria-hidden="true"
+            />
+            <motion.h2
+              initial={animateLive ? { opacity: 0, y: 12 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: EASE }}
               className={`font-semibold tracking-[-0.03em] text-[#F7F8F8] leading-[1.05] ${
                 compact ? 'text-xl' : 'text-4xl sm:text-5xl lg:text-6xl'
               }`}
             >
               {slide.title}
-            </h2>
+            </motion.h2>
             {slide.subtitle && (
-              <p
-                className={`text-[#A1A6B2] max-w-[68ch] leading-relaxed ${
+              <motion.p
+                initial={animateLive ? { opacity: 0, y: 10 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.08, ease: EASE }}
+                className={`text-[#A1A6B2] max-w-[58ch] leading-relaxed ${
                   compact ? 'text-[10px] line-clamp-3' : 'text-sm sm:text-base lg:text-lg'
                 }`}
               >
                 {slide.subtitle}
-              </p>
+              </motion.p>
             )}
             {!compact && (
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
@@ -67,23 +222,30 @@ function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: b
                   ['02. Set-of-Marks', 'Numbered boxes + Gemini Vision'],
                   ['03. Safety First', 'Caution prefix + zero retention'],
                   ['04. Reversible', 'Standard ARIA + WeakMap Undo'],
-                ].map(([head, desc]) => (
-                  <div
+                ].map(([head, desc], idx) => (
+                  <motion.div
                     key={head}
-                    className="bg-[#16171C] border border-white/[0.08] p-3.5 rounded-[8px]"
+                    initial={animateLive ? { opacity: 0, y: 12 } : false}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: 0.14 + idx * 0.06, ease: EASE }}
+                    className="bg-[#16171C]/95 border border-white/[0.08] p-3.5 rounded-[8px]"
                   >
                     <div className="font-mono text-xs font-medium text-[#A78BFA] mb-1">
                       {head}
                     </div>
                     <div className="text-xs text-[#F7F8F8] leading-snug">{desc}</div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             )}
           </div>
         ) : (
           <div className="space-y-4">
-            <div>
+            <motion.div
+              initial={animateLive ? { opacity: 0, y: 8 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, ease: EASE }}
+            >
               <h2
                 className={`font-semibold tracking-[-0.02em] text-[#F7F8F8] leading-[1.12] text-balance ${
                   compact ? 'text-sm' : 'text-2xl sm:text-3xl lg:text-[2.1rem]'
@@ -96,58 +258,91 @@ function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: b
                   {slide.subtitle}
                 </p>
               )}
-            </div>
+            </motion.div>
 
             {slide.layout === 'stats' && slide.stats && (
               <div
                 className={`grid grid-cols-2 sm:grid-cols-5 ${compact ? 'gap-1.5' : 'gap-3 pt-2'}`}
               >
-                {slide.stats.map((st, idx) => (
-                  <div
-                    key={st.label}
-                    className={`border rounded-[8px] flex flex-col justify-between ${
-                      compact ? 'p-1.5' : 'p-4 min-h-[175px]'
-                    } ${
-                      idx === 0
-                        ? 'bg-[#6D28D9] border-[#7C3AED] text-white'
-                        : 'bg-[#16171C] border-white/[0.08] text-[#F7F8F8]'
-                    }`}
-                  >
-                    <p
-                      className={`font-mono font-medium tabular-nums ${
-                        compact ? 'text-xs' : 'text-2xl sm:text-3xl'
-                      } ${idx === 0 ? 'text-white' : 'text-[#A78BFA]'}`}
+                {slide.stats.map((st, idx) => {
+                  const pct = parsePercent(st.value);
+                  return (
+                    <motion.div
+                      key={st.label}
+                      initial={animateLive ? { opacity: 0, y: 14 } : false}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.36, delay: 0.08 + idx * 0.06, ease: EASE }}
+                      className={`border rounded-[8px] flex flex-col justify-between ${
+                        compact ? 'p-1.5' : 'p-4 min-h-[180px]'
+                      } ${
+                        idx === 0
+                          ? 'bg-[#6D28D9] border-[#7C3AED] text-white'
+                          : 'bg-[#16171C] border-white/[0.08] text-[#F7F8F8]'
+                      }`}
                     >
-                      {st.value}
-                    </p>
-                    <div>
-                      <p
-                        className={`font-medium leading-snug ${
-                          compact ? 'text-[8px]' : 'text-xs sm:text-sm'
-                        }`}
-                      >
-                        {st.label}
-                      </p>
-                      {!compact && (
+                      <div>
                         <p
-                          className={`text-[11px] mt-1 leading-snug ${
-                            idx === 0 ? 'text-white/85' : 'text-[#A1A6B2]'
+                          className={`font-mono font-medium tabular-nums ${
+                            compact ? 'text-xs' : 'text-2xl sm:text-3xl'
+                          } ${idx === 0 ? 'text-white' : 'text-[#A78BFA]'}`}
+                        >
+                          {st.value}
+                        </p>
+                        {!compact && pct > 0 && (
+                          <div
+                            className={`mt-2.5 h-1.5 w-full rounded-[2px] overflow-hidden ${
+                              idx === 0 ? 'bg-white/25' : 'bg-white/[0.08]'
+                            }`}
+                            aria-hidden="true"
+                          >
+                            <motion.div
+                              initial={animateLive ? { scaleX: 0 } : false}
+                              animate={{ scaleX: pct / 100 }}
+                              transition={{
+                                duration: 0.65,
+                                delay: 0.2 + idx * 0.07,
+                                ease: EASE,
+                              }}
+                              style={{ transformOrigin: 'left center' }}
+                              className={`h-full w-full ${
+                                idx === 0 ? 'bg-white' : 'bg-[#A78BFA]'
+                              }`}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <div className="pt-2">
+                        <p
+                          className={`font-medium leading-snug ${
+                            compact ? 'text-[8px]' : 'text-xs sm:text-sm'
                           }`}
                         >
-                          {st.detail}
+                          {st.label}
                         </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                        {!compact && (
+                          <p
+                            className={`text-[11px] mt-1 leading-snug ${
+                              idx === 0 ? 'text-white/90' : 'text-[#A1A6B2]'
+                            }`}
+                          >
+                            {st.detail}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })}
               </div>
             )}
 
             {slide.layout === 'two_column' && slide.columns && (
               <div className={`grid grid-cols-1 sm:grid-cols-2 ${compact ? 'gap-2' : 'gap-4 pt-1'}`}>
-                {slide.columns.map((col) => (
-                  <div
+                {slide.columns.map((col, cIdx) => (
+                  <motion.div
                     key={col.heading}
+                    initial={animateLive ? { opacity: 0, y: 12 } : false}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.36, delay: 0.08 + cIdx * 0.08, ease: EASE }}
                     className={`bg-[#16171C] border rounded-[8px] overflow-hidden ${
                       col.accent ? 'border-[#A78BFA]/45' : 'border-white/[0.08]'
                     }`}
@@ -165,58 +360,113 @@ function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: b
                     </div>
                     {!compact && (
                       <ul className="p-4 space-y-2.5 text-xs sm:text-[13px] text-[#F7F8F8] leading-relaxed">
-                        {col.bullets.map((b) => (
-                          <li key={b} className="flex items-start gap-2">
+                        {col.bullets.map((b, bIdx) => (
+                          <motion.li
+                            key={b}
+                            initial={animateLive ? { opacity: 0, x: -6 } : false}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{
+                              duration: 0.28,
+                              delay: 0.16 + cIdx * 0.08 + bIdx * 0.05,
+                              ease: EASE,
+                            }}
+                            className="flex items-start gap-2"
+                          >
                             <span className="font-mono text-[#A78BFA] shrink-0" aria-hidden="true">
                               –
                             </span>
                             <span>{b}</span>
-                          </li>
+                          </motion.li>
                         ))}
                       </ul>
                     )}
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             )}
 
             {slide.layout === 'pipeline' && slide.steps && (
-              <div
-                className={`grid grid-cols-2 lg:grid-cols-4 ${compact ? 'gap-1.5' : 'gap-3 pt-2'}`}
-              >
-                {slide.steps.map((step) => (
-                  <div
-                    key={step.num}
-                    className={`bg-[#16171C] border border-white/[0.08] rounded-[8px] flex flex-col justify-between ${
-                      compact ? 'p-1.5' : 'p-4 min-h-[195px]'
-                    }`}
-                  >
-                    <div>
-                      <span
-                        className={`font-mono font-medium text-[#A78BFA] block ${
-                          compact ? 'text-[10px]' : 'text-lg mb-1.5'
-                        }`}
-                      >
-                        {step.num}
-                      </span>
-                      <h3
-                        className={`font-medium text-[#F7F8F8] leading-snug ${
-                          compact ? 'text-[9px]' : 'text-sm mb-2'
-                        }`}
-                      >
-                        {step.title}
-                      </h3>
-                      {!compact && (
-                        <p className="text-xs text-[#A1A6B2] leading-relaxed">{step.detail}</p>
+              <div className="space-y-3 pt-1">
+                {/* Animated SVG Signal Rail connecting Stage 01 → 04 */}
+                {!compact && (
+                  <div className="hidden lg:block px-8" aria-hidden="true">
+                    <svg viewBox="0 0 900 18" className="w-full h-4" fill="none">
+                      <line
+                        x1="20"
+                        y1="9"
+                        x2="880"
+                        y2="9"
+                        stroke="rgba(255,255,255,0.14)"
+                        strokeWidth="1.5"
+                      />
+                      {[20, 306, 593, 880].map((cx) => (
+                        <circle
+                          key={cx}
+                          cx={cx}
+                          cy="9"
+                          r="4"
+                          fill="#16171C"
+                          stroke="#A78BFA"
+                          strokeWidth="1.5"
+                        />
+                      ))}
+                      {animateLive && (
+                        <motion.circle
+                          r="4.5"
+                          cy="9"
+                          fill="#A78BFA"
+                          animate={{ cx: [20, 306, 593, 880] }}
+                          transition={{
+                            duration: 3.4,
+                            repeat: Infinity,
+                            ease: 'easeInOut',
+                            repeatDelay: 0.5,
+                          }}
+                        />
                       )}
-                    </div>
-                    {!compact && (
-                      <div className="pt-2.5 mt-3 border-t border-white/[0.06] font-mono text-xs font-medium text-[#F7F8F8] tabular-nums">
-                        {step.metric}
-                      </div>
-                    )}
+                    </svg>
                   </div>
-                ))}
+                )}
+                <div
+                  className={`grid grid-cols-2 lg:grid-cols-4 ${compact ? 'gap-1.5' : 'gap-3'}`}
+                >
+                  {slide.steps.map((step, idx) => (
+                    <motion.div
+                      key={step.num}
+                      initial={animateLive ? { opacity: 0, y: 14 } : false}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.36, delay: 0.08 + idx * 0.07, ease: EASE }}
+                      className={`bg-[#16171C] border border-white/[0.08] rounded-[8px] flex flex-col justify-between ${
+                        compact ? 'p-1.5' : 'p-4 min-h-[185px]'
+                      }`}
+                    >
+                      <div>
+                        <span
+                          className={`font-mono font-medium text-[#A78BFA] block ${
+                            compact ? 'text-[10px]' : 'text-lg mb-1.5'
+                          }`}
+                        >
+                          {step.num}
+                        </span>
+                        <h3
+                          className={`font-medium text-[#F7F8F8] leading-snug ${
+                            compact ? 'text-[9px]' : 'text-sm mb-2'
+                          }`}
+                        >
+                          {step.title}
+                        </h3>
+                        {!compact && (
+                          <p className="text-xs text-[#A1A6B2] leading-relaxed">{step.detail}</p>
+                        )}
+                      </div>
+                      {!compact && (
+                        <div className="pt-2.5 mt-3 border-t border-white/[0.06] font-mono text-xs font-medium text-[#F7F8F8] tabular-nums">
+                          {step.metric}
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -234,8 +484,11 @@ function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: b
                   </thead>
                   <tbody>
                     {slide.tableRows.map((row, rIdx) => (
-                      <tr
+                      <motion.tr
                         key={row.col1}
+                        initial={animateLive ? { opacity: 0, y: 6 } : false}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.28, delay: 0.1 + rIdx * 0.05, ease: EASE }}
                         className={`border-b last:border-b-0 border-white/[0.06] align-top ${
                           rIdx % 2 === 1 ? 'bg-[#111216]' : 'bg-[#16171C]'
                         }`}
@@ -245,7 +498,7 @@ function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: b
                         </td>
                         <td className="py-2.5 px-3.5 text-[#F7F8F8]">{row.col2}</td>
                         <td className="py-2.5 px-3.5 text-[#A1A6B2]">{row.col3}</td>
-                      </tr>
+                      </motion.tr>
                     ))}
                   </tbody>
                 </table>
@@ -253,44 +506,60 @@ function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: b
             )}
 
             {slide.layout === 'timeline' && slide.steps && (
-              <div
-                className={`grid grid-cols-1 sm:grid-cols-5 ${compact ? 'gap-1' : 'gap-2.5 pt-2'}`}
-              >
-                {slide.steps.map((step, idx) => (
-                  <div
-                    key={step.num}
-                    className="bg-[#16171C] border border-white/[0.08] rounded-[8px] overflow-hidden flex flex-col justify-between"
-                  >
-                    <div>
-                      <div
-                        className={`px-2.5 py-1.5 font-mono text-white font-medium tabular-nums ${
-                          compact ? 'text-[8px]' : 'text-[11px]'
-                        } ${idx === 2 ? 'bg-[#6D28D9]' : 'bg-[#1E1F25]'}`}
-                      >
-                        {step.num}
-                      </div>
-                      <div className={compact ? 'p-1.5' : 'p-3'}>
-                        <p
-                          className={`font-medium text-[#F7F8F8] leading-snug ${
-                            compact ? 'text-[8px]' : 'text-xs sm:text-sm mb-1.5'
-                          }`}
-                        >
-                          {step.title}
-                        </p>
-                        {!compact && (
-                          <p className="text-[11px] sm:text-xs text-[#A1A6B2] leading-relaxed">
-                            {step.detail}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    {!compact && (
-                      <div className="px-3 pb-2.5 font-mono text-[10px] font-medium text-[#A78BFA]">
-                        {step.metric}
-                      </div>
-                    )}
+              <div className="space-y-3 pt-1">
+                {!compact && (
+                  <div className="h-1 w-full bg-white/[0.08] rounded-[2px] overflow-hidden" aria-hidden="true">
+                    <motion.div
+                      initial={animateLive ? { scaleX: 0 } : false}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 1.0, delay: 0.12, ease: EASE }}
+                      style={{ transformOrigin: 'left center' }}
+                      className="h-full w-full bg-gradient-to-r from-[#6D28D9] via-[#A78BFA] to-[#6D28D9]"
+                    />
                   </div>
-                ))}
+                )}
+                <div
+                  className={`grid grid-cols-1 sm:grid-cols-5 ${compact ? 'gap-1' : 'gap-2.5'}`}
+                >
+                  {slide.steps.map((step, idx) => (
+                    <motion.div
+                      key={step.num}
+                      initial={animateLive ? { opacity: 0, y: 12 } : false}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.34, delay: 0.08 + idx * 0.06, ease: EASE }}
+                      className="bg-[#16171C] border border-white/[0.08] rounded-[8px] overflow-hidden flex flex-col justify-between"
+                    >
+                      <div>
+                        <div
+                          className={`px-2.5 py-1.5 font-mono text-white font-medium tabular-nums ${
+                            compact ? 'text-[8px]' : 'text-[11px]'
+                          } ${idx === 2 ? 'bg-[#6D28D9]' : 'bg-[#1E1F25]'}`}
+                        >
+                          {step.num}
+                        </div>
+                        <div className={compact ? 'p-1.5' : 'p-3'}>
+                          <p
+                            className={`font-medium text-[#F7F8F8] leading-snug ${
+                              compact ? 'text-[8px]' : 'text-xs sm:text-sm mb-1.5'
+                            }`}
+                          >
+                            {step.title}
+                          </p>
+                          {!compact && (
+                            <p className="text-[11px] sm:text-xs text-[#A1A6B2] leading-relaxed">
+                              {step.detail}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {!compact && (
+                        <div className="px-3 pb-2.5 font-mono text-[10px] font-medium text-[#A78BFA]">
+                          {step.metric}
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -298,7 +567,7 @@ function SlideCanvas({ slide, compact = false }: { slide: DeckSlide; compact?: b
       </div>
 
       {/* Bottom Footer Rule */}
-      <div className="border-t border-white/[0.08] pt-2 shrink-0 flex items-center justify-between gap-4">
+      <div className="relative z-10 border-t border-white/[0.08] pt-2 shrink-0 flex items-center justify-between gap-4">
         <span
           className={`font-mono text-[#A1A6B2] truncate ${
             compact ? 'text-[8px]' : 'text-[11px]'
@@ -316,6 +585,7 @@ export default function PitchDeckView() {
   const [direction, setDirection] = useState(1);
   const [showNotes, setShowNotes] = useState(true);
   const [gridView, setGridView] = useState(false);
+  const [motionEnabled, setMotionEnabled] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -363,10 +633,12 @@ export default function PitchDeckView() {
 
   async function handleExportPptx() {
     setExporting(true);
-    setExportStatus('Generating 12-slide widescreen PowerPoint (.pptx)…');
+    setExportStatus('Generating 12-slide Round 1 widescreen PowerPoint (.pptx)…');
     try {
       await downloadRelabelPptx();
-      setExportStatus('Downloaded Relabel_Hackathon_Deck.pptx (Dark Violet Edition) with speaker notes.');
+      setExportStatus(
+        'Downloaded Relabel_Round1_Pitch_Deck.pptx (Dark Violet Edition) with speaker notes.'
+      );
     } catch (err) {
       setExportStatus(
         err instanceof Error
@@ -390,17 +662,35 @@ export default function PitchDeckView() {
   return (
     <div className="max-w-[1260px] mx-auto px-6 py-8">
       {/* Deck Controls Toolbar */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5 mb-6">
+      <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5 mb-5">
         <div>
           <p className="font-mono text-xs text-[#A78BFA] mb-1">
-            16:9 Widescreen Presentation · Arrow keys to navigate · Press N for notes, G for grid
+            Round 1 Solution Deck · 16:9 Widescreen · Arrow keys to navigate
           </p>
           <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[#F7F8F8]">
-            Relabel Hackathon Pitch Deck (12 Slides)
+            Relabel Round 1 Pitch Deck ({total} Slides)
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMotionEnabled((v) => !v)}
+            aria-pressed={!motionEnabled}
+            className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 border text-xs font-medium rounded-[6px] whitespace-nowrap cursor-pointer ${
+              motionEnabled
+                ? 'bg-[#16171C] border-white/[0.1] text-[#F7F8F8] hover:bg-[#1E1F25]'
+                : 'bg-[#1E1F25] border-[#A78BFA]/50 text-[#A78BFA]'
+            }`}
+          >
+            {motionEnabled ? (
+              <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <Play className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+            {motionEnabled ? 'Pause Motion' : 'Play Motion'}
+          </button>
+
           <button
             type="button"
             onClick={() => setGridView((v) => !v)}
@@ -459,6 +749,34 @@ export default function PitchDeckView() {
         </div>
       </div>
 
+      {/* Round 1 Rubric Quick-Jump Strip */}
+      <nav
+        aria-label="Round 1 rubric sections"
+        className="no-print flex flex-wrap items-center gap-2 mb-5"
+      >
+        <span className="font-mono text-[11px] text-[#A1A6B2] mr-1">Round 1 Rubric:</span>
+        {ROUND1_SECTIONS.map((sec) => {
+          const active = currentIndex === sec.slideIndex;
+          return (
+            <button
+              key={sec.label}
+              type="button"
+              onClick={() => {
+                setGridView(false);
+                goToSlide(sec.slideIndex);
+              }}
+              className={`min-h-[34px] px-3 font-mono text-xs rounded-[6px] border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#6D28D9] border-[#6D28D9] text-white'
+                  : 'bg-[#16171C] border-white/[0.08] text-[#A1A6B2] hover:text-[#F7F8F8] hover:border-white/20'
+              }`}
+            >
+              {sec.label}
+            </button>
+          );
+        })}
+      </nav>
+
       {exportStatus && (
         <div
           role="status"
@@ -487,7 +805,7 @@ export default function PitchDeckView() {
                     : 'hover:ring-1 hover:ring-white/30'
                 }`}
               >
-                <SlideCanvas slide={slide} compact />
+                <SlideCanvas slide={slide} compact motionEnabled={false} />
                 <div className="mt-2 flex items-center justify-between text-xs text-[#A1A6B2]">
                   <span className="font-medium text-[#F7F8F8] truncate">
                     {slide.number}. {slide.title}
@@ -506,12 +824,12 @@ export default function PitchDeckView() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentSlide.number}
-                  initial={{ opacity: 0, x: direction * 20 }}
+                  initial={motionEnabled ? { opacity: 0, x: direction * 20 } : false}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: direction * -20 }}
+                  exit={motionEnabled ? { opacity: 0, x: direction * -20 } : undefined}
                   transition={{ duration: 0.24, ease: EASE }}
                 >
-                  <SlideCanvas slide={currentSlide} />
+                  <SlideCanvas slide={currentSlide} motionEnabled={motionEnabled} />
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -592,7 +910,7 @@ export default function PitchDeckView() {
       <div className="hidden print:block space-y-6">
         {PITCH_DECK_SLIDES.map((slide) => (
           <div key={slide.number} className="print-slide">
-            <SlideCanvas slide={slide} />
+            <SlideCanvas slide={slide} motionEnabled={false} />
           </div>
         ))}
       </div>

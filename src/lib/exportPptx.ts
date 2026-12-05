@@ -155,6 +155,9 @@ export async function downloadRelabelPptx(): Promise<void> {
         s.stats.forEach((st, idx) => {
           const w = 2.25;
           const x = 0.65 + idx * 2.44;
+          const pctMatch = st.value.match(/(\d+(?:\.\d+)?)%/);
+          const pct = pctMatch ? Math.max(0.05, Math.min(1, Number(pctMatch[1]) / 100)) : 0;
+
           slide.addShape(pptx.ShapeType.rect, {
             x,
             y: 2.75,
@@ -165,17 +168,34 @@ export async function downloadRelabelPptx(): Promise<void> {
           });
           slide.addText(st.value, {
             x: x + 0.18,
-            y: 3.05,
+            y: 2.98,
             w: w - 0.36,
-            h: 0.85,
+            h: 0.78,
             fontFace: 'Courier New',
             fontSize: 34,
             bold: true,
             color: idx === 0 ? COLORS.white : COLORS.accentSoft,
           });
+          if (pct > 0) {
+            const barW = w - 0.36;
+            slide.addShape(pptx.ShapeType.rect, {
+              x: x + 0.18,
+              y: 3.82,
+              w: barW,
+              h: 0.08,
+              fill: { color: idx === 0 ? '4C1D95' : COLORS.hairline },
+            });
+            slide.addShape(pptx.ShapeType.rect, {
+              x: x + 0.18,
+              y: 3.82,
+              w: barW * pct,
+              h: 0.08,
+              fill: { color: idx === 0 ? COLORS.white : COLORS.accentSoft },
+            });
+          }
           slide.addText(st.label, {
             x: x + 0.18,
-            y: 4.1,
+            y: 4.12,
             w: w - 0.36,
             h: 0.9,
             fontFace: 'Arial',
@@ -445,5 +465,5 @@ export async function downloadRelabelPptx(): Promise<void> {
     });
   }
 
-  await pptx.writeFile({ fileName: 'Relabel_Hackathon_Deck.pptx' });
+  await pptx.writeFile({ fileName: 'Relabel_Round1_Pitch_Deck.pptx' });
 }
