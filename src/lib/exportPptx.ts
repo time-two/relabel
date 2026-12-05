@@ -2,14 +2,15 @@ import PptxGenJS from 'pptxgenjs';
 import { PITCH_DECK_SLIDES } from '../data/pitchDeckData';
 
 const COLORS = {
-  ground: 'F5F4F0',
-  surface: 'FFFFFF',
-  mutedSurface: 'ECEAE4',
-  hairline: 'D4D1CA',
-  ink: '191919',
-  inkMuted: '52524E',
-  accent: 'C2410C',
-  accentSignal: 'E96A26',
+  ground: '08090A',
+  surface: '16171C',
+  mutedSurface: '1E1F25',
+  hairline: '2B2D36',
+  ink: 'F7F8F8',
+  inkMuted: 'A1A6B2',
+  accent: '6D28D9',
+  accentSoft: 'A78BFA',
+  lavenderLight: 'EDE9FE',
   white: 'FFFFFF',
 };
 
@@ -43,7 +44,7 @@ export async function downloadRelabelPptx(): Promise<void> {
       align: 'right',
       fontFace: 'Courier New',
       fontSize: 10,
-      color: COLORS.accent,
+      color: COLORS.accentSoft,
       bold: true,
     });
     slide.addShape(pptx.ShapeType.line, {
@@ -55,13 +56,13 @@ export async function downloadRelabelPptx(): Promise<void> {
     });
 
     if (s.layout === 'title') {
-      // Accent vertical marker bar on hero title slide (clean Braun datum mark)
+      // Violet datum marker bar on hero title slide
       slide.addShape(pptx.ShapeType.rect, {
         x: 0.65,
         y: 1.55,
         w: 0.8,
         h: 0.08,
-        fill: { color: COLORS.accent },
+        fill: { color: COLORS.accentSoft },
       });
 
       slide.addText(s.title, {
@@ -113,7 +114,7 @@ export async function downloadRelabelPptx(): Promise<void> {
           fontFace: 'Courier New',
           fontSize: 11,
           bold: true,
-          color: COLORS.accent,
+          color: COLORS.accentSoft,
         });
         slide.addText(desc, {
           x: bx + 0.18,
@@ -159,8 +160,8 @@ export async function downloadRelabelPptx(): Promise<void> {
             y: 2.75,
             w,
             h: 3.45,
-            fill: { color: idx === 0 ? COLORS.ink : COLORS.surface },
-            line: { color: idx === 0 ? COLORS.ink : COLORS.hairline, width: 1 },
+            fill: { color: idx === 0 ? COLORS.accent : COLORS.surface },
+            line: { color: idx === 0 ? COLORS.accentSoft : COLORS.hairline, width: 1 },
           });
           slide.addText(st.value, {
             x: x + 0.18,
@@ -170,7 +171,7 @@ export async function downloadRelabelPptx(): Promise<void> {
             fontFace: 'Courier New',
             fontSize: 34,
             bold: true,
-            color: idx === 0 ? COLORS.accentSignal : COLORS.accent,
+            color: idx === 0 ? COLORS.white : COLORS.accentSoft,
           });
           slide.addText(st.label, {
             x: x + 0.18,
@@ -189,7 +190,7 @@ export async function downloadRelabelPptx(): Promise<void> {
             h: 0.8,
             fontFace: 'Arial',
             fontSize: 11,
-            color: idx === 0 ? COLORS.hairline : COLORS.inkMuted,
+            color: idx === 0 ? COLORS.lavenderLight : COLORS.inkMuted,
           });
         });
       }
@@ -204,14 +205,14 @@ export async function downloadRelabelPptx(): Promise<void> {
             w,
             h: 4.05,
             fill: { color: COLORS.surface },
-            line: { color: col.accent ? COLORS.ink : COLORS.hairline, width: col.accent ? 1.5 : 1 },
+            line: { color: col.accent ? COLORS.accent : COLORS.hairline, width: col.accent ? 1.5 : 1 },
           });
           slide.addShape(pptx.ShapeType.rect, {
             x,
             y: 2.58,
             w,
             h: 0.52,
-            fill: { color: col.accent ? COLORS.ink : COLORS.mutedSurface },
+            fill: { color: col.accent ? COLORS.accent : COLORS.mutedSurface },
           });
           slide.addText(col.heading, {
             x: x + 0.22,
@@ -264,7 +265,7 @@ export async function downloadRelabelPptx(): Promise<void> {
             fontFace: 'Courier New',
             fontSize: 22,
             bold: true,
-            color: COLORS.accent,
+            color: COLORS.accentSoft,
           });
           slide.addText(step.title, {
             x: x + 0.2,
@@ -311,7 +312,7 @@ export async function downloadRelabelPptx(): Promise<void> {
             text: h,
             options: {
               bold: true,
-              fill: { color: COLORS.ink },
+              fill: { color: COLORS.accent },
               color: COLORS.white,
               fontFace: 'Arial',
               fontSize: 12,
@@ -324,7 +325,7 @@ export async function downloadRelabelPptx(): Promise<void> {
               options: {
                 bold: true,
                 fill: { color: rIdx % 2 === 0 ? COLORS.surface : COLORS.mutedSurface },
-                color: COLORS.accent,
+                color: COLORS.accentSoft,
                 fontFace: 'Courier New',
                 fontSize: 11,
                 margin: 8,
@@ -372,7 +373,7 @@ export async function downloadRelabelPptx(): Promise<void> {
             y: 2.68,
             w,
             h: 0.45,
-            fill: { color: idx === 2 ? COLORS.accent : COLORS.ink },
+            fill: { color: idx === 2 ? COLORS.accent : COLORS.mutedSurface },
           });
           slide.addText(step.num, {
             x: x + 0.12,
@@ -382,7 +383,7 @@ export async function downloadRelabelPptx(): Promise<void> {
             fontFace: 'Courier New',
             fontSize: 11,
             bold: true,
-            color: COLORS.white,
+            color: idx === 2 ? COLORS.white : COLORS.accentSoft,
           });
           slide.addShape(pptx.ShapeType.rect, {
             x,
@@ -419,7 +420,7 @@ export async function downloadRelabelPptx(): Promise<void> {
             fontFace: 'Courier New',
             fontSize: 10,
             bold: true,
-            color: COLORS.accent,
+            color: COLORS.accentSoft,
           });
         });
       }

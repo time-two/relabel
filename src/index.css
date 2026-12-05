@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --ground: #F5F4F0;
-  --surface: #FFFFFF;
-  --surface-muted: #ECEAE4;
-  --hairline: #D4D1CA;
-  --hairline-strong: #B8B4AA;
-  --ink: #191919;
-  --ink-muted: #52524E;
-  --accent: #C2410C;
-  --accent-hover: #9A3412;
-  --accent-signal: #E96A26;
-  --danger-bg: #FEF2F2;
-  --danger-border: #DC2626;
-  --danger-ink: #991B1B;
-  --caution-bg: #FFFBEB;
-  --caution-border: #D97706;
-  --caution-ink: #92400E;
-  --verified-bg: #ECFDF5;
-  --verified-border: #059669;
-  --verified-ink: #065F46;
+  --ground: #08090A;
+  --surface-1: #111216;
+  --surface-2: #16171C;
+  --surface-3: #1E1F25;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --ink: #F7F8F8;
+  --ink-muted: #A1A6B2;
+  --accent: #7C3AED;
+  --accent-strong: #6D28D9;
+  --accent-hover: #5B21B6;
+  --accent-soft: #A78BFA;
+  --danger-bg: #2A1215;
+  --danger-border: rgba(239, 68, 68, 0.45);
+  --danger-ink: #FCA5A5;
+  --caution-bg: #261E0F;
+  --caution-border: rgba(245, 158, 11, 0.4);
+  --caution-ink: #FCD34D;
+  --verified-bg: #0D231C;
+  --verified-border: rgba(16, 185, 129, 0.4);
+  --verified-ink: #6EE7B7;
 }
 
 @layer base {
@@ -30,13 +32,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
 
   body {
     margin: 0;
     background-color: var(--ground);
     color: var(--ink);
-    line-height: 1.55;
+    line-height: 1.6;
+    letter-spacing: 0.005em;
   }
 
   code, pre, kbd, .font-mono {
@@ -45,12 +49,11 @@
 
   /* High-contrast accessible focus indicator (WCAG 2.2 AA >= 2px, >= 3:1) */
   :focus-visible {
-    outline: 2px solid #191919;
+    outline: 2px solid #A78BFA;
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
-  /* Respect prefers-reduced-motion */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -62,7 +65,6 @@
     }
   }
 
-  /* Windows High Contrast / forced-colors support */
   @media (forced-colors: active) {
     button, a, input, select, [role="tab"], [role="region"] {
       border: 1px solid CanvasText;
@@ -81,18 +83,29 @@
   text-wrap: balance;
 }
 
-/* Subtle Dieter Rams drafting grid background for diagram specimen areas */
-.specimen-grid {
+/* Controlled Linear-style dark architectural grid */
+.specimen-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(25, 25, 25, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(25, 25, 25, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-/* Print stylesheet for exporting the Pitch Deck to PDF */
+/* Subtle (<8% opacity) hero ambient violet gradient per Linear recipe */
+.hero-ambient-violet {
+  background: radial-gradient(
+    65% 55% at 50% 0%,
+    rgba(124, 58, 237, 0.14) 0%,
+    rgba(94, 106, 210, 0.05) 45%,
+    rgba(8, 9, 10, 0) 100%
+  );
+}
+
 @media print {
   body {
-    background: #FFFFFF !important;
+    background: #08090A !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .no-print {
     display: none !important;

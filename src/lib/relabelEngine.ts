@@ -266,21 +266,21 @@ export function renderAnnotatedSetOfMarks(
     return { dataUrl: '', base64: '', redactedCount: 0 };
   }
 
-  // Base architectural paper background
-  ctx.fillStyle = '#F5F4F0';
+  // Base obsidian canvas background
+  ctx.fillStyle = '#111216';
   ctx.fillRect(0, 0, width, height);
 
   // Header strip inside specimen
-  ctx.fillStyle = '#ECEAE4';
+  ctx.fillStyle = '#16171C';
   ctx.fillRect(0, 0, width, 34);
-  ctx.strokeStyle = '#D4D1CA';
+  ctx.strokeStyle = '#2B2D36';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(0, 34);
   ctx.lineTo(width, 34);
   ctx.stroke();
 
-  ctx.fillStyle = '#191919';
+  ctx.fillStyle = '#A78BFA';
   ctx.font = '500 12px "IBM Plex Mono", monospace';
   ctx.fillText(`SET-OF-MARKS SPECIMEN // ${fixtureTitle.toUpperCase()}`, 14, 21);
 
@@ -296,15 +296,15 @@ export function renderAnnotatedSetOfMarks(
     const gw = gr.width * scaleX;
     const gh = gr.height * scaleY;
 
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#16171C';
     ctx.fillRect(gx, gy, gw, gh);
-    ctx.strokeStyle = '#D4D1CA';
+    ctx.strokeStyle = '#2B2D36';
     ctx.lineWidth = 1;
     ctx.strokeRect(gx, gy, gw, gh);
 
     const groupLabel = g.getAttribute('data-fixture-group') ?? '';
     if (groupLabel) {
-      ctx.fillStyle = '#191919';
+      ctx.fillStyle = '#F7F8F8';
       ctx.font = '600 13px "DM Sans", sans-serif';
       ctx.fillText(groupLabel.slice(0, 48), gx + 12, gy + 22);
     }
@@ -318,7 +318,7 @@ export function renderAnnotatedSetOfMarks(
     const tr = t.getBoundingClientRect();
     const tx = (tr.left - rect.left) * scaleX;
     const ty = (tr.top - rect.top) * scaleY + 13;
-    ctx.fillStyle = '#52524E';
+    ctx.fillStyle = '#A1A6B2';
     ctx.font = '400 12px "DM Sans", sans-serif';
     ctx.fillText((t.textContent ?? '').trim().slice(0, 72), tx, ty);
   }
@@ -336,9 +336,12 @@ export function renderAnnotatedSetOfMarks(
       const iy = (ir.top - rect.top) * scaleY;
       const iw = ir.width * scaleX;
       const ih = ir.height * scaleY;
-      ctx.fillStyle = '#191919';
+      ctx.fillStyle = '#08090A';
       ctx.fillRect(ix, iy, iw, ih);
-      ctx.fillStyle = '#F5F4F0';
+      ctx.strokeStyle = '#6D28D9';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(ix, iy, iw, ih);
+      ctx.fillStyle = '#F7F8F8';
       ctx.font = '500 11px "IBM Plex Mono", monospace';
       ctx.fillText('REDACTED PIXELS', ix + 8, iy + Math.min(ih - 6, 18));
     }
@@ -351,18 +354,18 @@ export function renderAnnotatedSetOfMarks(
     const w = Math.max(24, context.bbox.w * scaleX);
     const h = Math.max(24, context.bbox.h * scaleY);
 
-    // Light fill for control silhouette + icon token text so Vision sees symbol intent
+    // Subtle dark fill for control silhouette + icon token text so Vision sees symbol intent
     if (!context.is_password_or_sensitive) {
-      ctx.fillStyle = '#ECEAE4';
+      ctx.fillStyle = '#1E1F25';
       ctx.fillRect(x, y, w, h);
       const token = context.icon_hints[0]?.replace(/^icon:/, '') ?? context.tag;
-      ctx.fillStyle = '#191919';
+      ctx.fillStyle = '#F7F8F8';
       ctx.font = '500 10px "IBM Plex Mono", monospace';
       ctx.fillText(token.slice(0, 14), x + 4, y + h / 2 + 4);
     }
 
-    // Signal orange bounding rectangle
-    ctx.strokeStyle = '#E96A26';
+    // Luminous violet bounding rectangle
+    ctx.strokeStyle = '#A78BFA';
     ctx.lineWidth = 2;
     ctx.strokeRect(x, y, w, h);
 
@@ -373,7 +376,7 @@ export function renderAnnotatedSetOfMarks(
     const tagX = Math.max(2, x - 2);
     const tagY = Math.max(36, y - tagH - 1);
 
-    ctx.fillStyle = '#C2410C';
+    ctx.fillStyle = '#6D28D9';
     ctx.fillRect(tagX, tagY, tagW, tagH);
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '600 11px "IBM Plex Mono", monospace';
