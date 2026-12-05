@@ -1,0 +1,6 @@
+{
+  "name": "Relabel",
+  "description": "An accessibility gap-filler that detects unlabeled web controls, uses Gemini vision with Set-of-Marks to suggest concise accessible names, and injects standard ARIA attributes for existing screen readers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

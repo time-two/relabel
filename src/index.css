@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --ground: #F5F4F0;
+  --surface: #FFFFFF;
+  --surface-muted: #ECEAE4;
+  --hairline: #D4D1CA;
+  --hairline-strong: #B8B4AA;
+  --ink: #191919;
+  --ink-muted: #52524E;
+  --accent: #C2410C;
+  --accent-hover: #9A3412;
+  --accent-signal: #E96A26;
+  --danger-bg: #FEF2F2;
+  --danger-border: #DC2626;
+  --danger-ink: #991B1B;
+  --caution-bg: #FFFBEB;
+  --caution-border: #D97706;
+  --caution-ink: #92400E;
+  --verified-bg: #ECFDF5;
+  --verified-border: #059669;
+  --verified-ink: #065F46;
+}
+
+@layer base {
+  html {
+    background-color: var(--ground);
+    color: var(--ink);
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--ground);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* High-contrast accessible focus indicator (WCAG 2.2 AA >= 2px, >= 3:1) */
+  :focus-visible {
+    outline: 2px solid #191919;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Respect prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Windows High Contrast / forced-colors support */
+  @media (forced-colors: active) {
+    button, a, input, select, [role="tab"], [role="region"] {
+      border: 1px solid CanvasText;
+    }
+    :focus-visible {
+      outline: 3px solid Highlight;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Subtle Dieter Rams drafting grid background for diagram specimen areas */
+.specimen-grid {
+  background-image:
+    linear-gradient(to right, rgba(25, 25, 25, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 25, 25, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Print stylesheet for exporting the Pitch Deck to PDF */
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-slide {
+    page-break-after: always;
+    break-after: page;
+    width: 100vw !important;
+    height: 100vh !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
